@@ -17,6 +17,7 @@
         "vite": "^4.0.0"
     },
     "dependencies": {
+        "@alpinejs/collapse": "^3.17.6",
         "@fullcalendar/core": "^6.1.9",
         "@fullcalendar/list": "^6.1.9",
         "@fullcalendar/timegrid": "^6.1.9",

@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\LOG;
+use Illuminate\Support\Facades\Log;
 use App\Models\Event;
 use App\Models\Track;
 use App\Models\User;

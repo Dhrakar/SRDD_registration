@@ -9,7 +9,7 @@ use App\Models\Slot;
 use App\Models\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\LOG;
+use Illuminate\Support\Facades\Log;
 
 class SessionController extends Controller
 {
