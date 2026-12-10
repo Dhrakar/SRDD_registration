@@ -68,6 +68,12 @@
             <div class="px-2 table-header col-span-2">License</div>
             <div class="px-2 table-header col-span-2">Link</div>
 
+            <div class="px-2 table-row col-span-3">PHP</div>
+            <div class="px-2 table-row col-span-1">{{ PHP_VERSION }}</div>
+            <div class="px-2 table-row col-span-4">PHP Runtime</div>
+            <div class="px-2 table-row col-span-2"><a href="https://www.php.net/license/3_01.txt" target="_blank">PHP License 3.01</a></div>
+            <div class="px-2 table-row col-span-2"><a href="https://www.php.net" target="_blank">PHP Home</a></div>
+
             <div class="px-2 table-row col-span-3">Laravel</div>
             <div class="px-2 table-row col-span-1">{{ $laravel_ver }}</div>
             <div class="px-2 table-row col-span-4">Core PHP Framework</div>
