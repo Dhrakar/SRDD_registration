@@ -14,6 +14,13 @@ return [
     |
     */
 
+    // Socialite configuration for Google auth
+    'google' => [
+    'client_id'     => env('UA_CLIENT_ID'),
+    'client_secret' => env('UA_CLIENT_SECRET'),
+    'redirect'      => env('UA_REDIRECT'),
+    ],
+    
     'mailgun' => [
         'domain' => env('MAILGUN_DOMAIN'),
         'secret' => env('MAILGUN_SECRET'),

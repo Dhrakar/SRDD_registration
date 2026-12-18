@@ -62,8 +62,9 @@ Route::get('/dashboard', function () {
  */
 Route::middleware('guest')->group(function () {
 
-    // route for logging in via the UA domain
-    Route::post('/ualogin', [UALoginController::class, 'uaLogin'])->name('ualogin');
+    // Routes for logging in via UA Google SSO (Socialite)
+    Route::get('/auth/redirect', [UALoginController::class, 'redirect'])->name('ualogin.redirect');
+    Route::get('/auth/callback', [UALoginController::class, 'callback'])->name('ualogin.callback');
 
     // Routes for non-UA logins
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
