@@ -26,7 +26,10 @@ class UALoginController extends Controller
      */
     public function redirect()
     {
-        return Socialite::driver('google')
+        /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+        $driver = Socialite::driver('google');
+
+        return $driver
             ->with(['hd' => 'alaska.edu'])
             ->redirect();
     }
