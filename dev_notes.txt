@@ -81,3 +81,30 @@
  - removed edit/delete from sessions for prior years
   -- added reports to archived sessions
 
+** 2026 **
+
+ _December_
+
+- migrated the SRDD application to a container in the new factbook server (details in Obsidian)
+ -- updated the Google console to have the new server
+ -- created a new dev branch ( 2026_SOcialite_SSO)
+ -- setup for dev env with sqlite & add /database/database.sqlite to teh .gitignore
+ -- init new local database (phpa migrate:fresh --seed )
+- in order to get the Google widget working locally
+ -- add http://localhost:8000 to google console
+ -- update .env to have
+ APP_URL=http://localhost:8000
+ UA_REDIRECT=http://localhost:8000/auth/callback
+ DB_CONNECTION=sqlite
+ -- in terminal 1, start vite in dev mode:  npm run dev
+ -- in terminal 2, start website for port 8000:  phpa serve --port=8000
+ -- in terminal 3, phpa config:clear
+- needed to run composer update since margay still had the old version of laravel 
+- installed socialite
+ -- composer install/socialite
+ -- edit service.php to add google config
+- updated teh redirect URI on google console to match localhost:8000
+- worked with Gemini to replace Google JS with socialite
+ -- tweaked gsuite text and button color to better match
+!! tested login locally and it worked!
+-- commit and push changed to local branch
