@@ -21,3 +21,4 @@ yarn-error.log
 .Trash
 composer.lock
 package-lock.json
+/database/database.sqlite
