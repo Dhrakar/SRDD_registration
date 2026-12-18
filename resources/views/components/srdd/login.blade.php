@@ -17,8 +17,9 @@
     
     <div class="flex justify-center py-2">
         <a href="{{ route('ualogin.redirect') }}"
-            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150">
-            {{ __('Sign in with UA Google Account') }}
+            class="inline-flex items-center px-4 py-2 bg-green-800 border border-transparent rounded-md font-semibold text-xs text-white dark:text-white uppercase tracking-widest hover:bg-emerald-700 focus:bg-green-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 transition ease-in-out duration-150">
+            <i class="bi bi-google text-base mr-2"></i>
+            {{ __('Sign in with SSO') }}
         </a>
     </div>
 </x-srdd.notice>
