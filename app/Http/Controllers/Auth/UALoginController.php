@@ -89,6 +89,16 @@ class UALoginController extends Controller
             return redirect(route('schedule.init', $user));
         }
 
-        return redirect()->intended(route('home'));
+        $intended = session()->pull('url.intended', route('home'));
+        $baseUrl  = rtrim(config('app.url'), '/');
+        $basePath = rtrim(parse_url($baseUrl, PHP_URL_PATH) ?? '', '/');
+        $path     = parse_url($intended, PHP_URL_PATH) ?? '/';
+
+        if ($basePath !== '' && ! str_starts_with($path, $basePath)) {
+            $query    = parse_url($intended, PHP_URL_QUERY);
+            $intended = $baseUrl . '/' . ltrim($path, '/') . ($query ? "?{$query}" : '');
+        }
+
+        return redirect()->to($intended);
     }
 }
