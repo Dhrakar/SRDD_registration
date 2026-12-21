@@ -130,7 +130,11 @@
             @endphp
 
             <div class="mx-2 grid grid-cols-12 gap-0 auto-cols-max-12">
-                <div class="px-2 table-header col-span-1">Id</div>
+                <div class="px-2 table-header col-span-1">
+                    <a href="{{ $sortLink('id') }}" class="hover:underline">
+                        Id <i class="bi {{ $sortIcon('id') }} ml-1"></i>
+                    </a> 
+                </div>
                 <div class="px-2 table-header col-span-2">
                     <a href="{{ $sortLink('name') }}" class="hover:underline">
                         Name <i class="bi {{ $sortIcon('name') }} ml-1"></i>
