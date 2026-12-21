@@ -22,17 +22,15 @@
     $my_events = Auth::user()->events()->where('year', config('constants.srdd_year')); 
 
     // random user (not root and has alaska.edu email)
-    if(Schedule::where('year', config('constants.srdd_year'))->count() > 0) {
-        $r_user = User::where('email', 'like', '%@alaska.edu')
-                      ->where('id', Schedule::where('year', config('constants.srdd_year'))
-                                            ->get()
-                                            ->unique('user_id')
-                                            ->pluck('user_id')
-                                            ->random()
-                             )->get();
-    } else {
-        $r_user = "NONE";
-    }
+    $registeredUserIds = Schedule::where('year', config('constants.srdd_year'))
+        ->distinct()
+        ->pluck('user_id');
+
+    $r_user = User::whereIn('id', $registeredUserIds)
+        ->where('email', 'like', '%@alaska.edu')
+        ->where('id', '!=', 1)
+        ->inRandomOrder()
+        ->first();
  ?>
 @extends('template.app')
 
@@ -75,13 +73,13 @@
                 <br/>
                 <i class="bi bi-people text-emerald-800 dark:text-emerald-300"></i> &nbsp;
                 Random registered user: &nbsp;
-                @if($r_user === "NONE")
-                    <span>No users are registered for sessions yet thie year</span>
+                @if(! $r_user)
+                    <span>No users are registered for sessions yet this year</span>
                 @else
                     <span>
-                        {{ $r_user[0]->name . " <" . $r_user[0]->email . ">" }}
+                        {{ $r_user->name . " <" . $r_user->email . ">" }}
                         <a class="ml-2 pr-2 px-1 py-1 border bg-indigo-400 border-indigo-200 shadow-sm font-semibold text-xs text-std uppercase rounded-md"
-                           href="{{route('reports')}}"
+                           href="{{ route('reports') }}"
                         >
                             <i class="bi bi-arrow-clockwise"></i>Refresh
                         </a>
