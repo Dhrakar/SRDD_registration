@@ -17,15 +17,16 @@ class ScheduleFactory extends Factory
      * @return array<string, mixed>
      */
     public function definition(): array
-    {
-        return [
-            'year'        => fake()->numberBetween(2024, 2026),
-            'user_id'     => function () {
-                return \App\Models\User::factory()->create()->id;
-            },
-            'session_id'  => function () {
-                return \App\Models\Session::factory()->create()->id;
-            },
-        ];
-    }
+{
+    return [
+        'user_id' => fn () => \App\Models\User::factory()->create()->id,
+        'session_id' => fn () => \App\Models\Session::factory()->create()->id,
+        'year' => function (array $attributes) {
+            $session = \App\Models\Session::find($attributes['session_id']);
+            return $session?->date_held
+                ? \Illuminate\Support\Carbon::parse($session->date_held)->year
+                : fake()->numberBetween(2024, 2026);
+        },
+    ];
+}
 }
