@@ -24,7 +24,7 @@ class EventFactory extends Factory
                 return \App\Models\User::factory()->create()->id;
             },
             'track_id'    => 1,
-            'year'        => fake()->year(),
+            'year'        => fake()->numberBetween(2024, 2026)
         ];
     }
 }
