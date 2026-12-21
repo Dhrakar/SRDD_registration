@@ -13,9 +13,32 @@ use App\Models\User;
 
 class UserController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.users.index');
+        $search = trim((string) $request->input('search', ''));
+        $allowedSorts = ['name', 'email', 'last_login', 'level'];
+        $sort = in_array($request->input('sort'), $allowedSorts, true)
+            ? $request->input('sort')
+            : 'name';
+        $dir = $request->input('dir') === 'desc' ? 'desc' : 'asc';
+
+        $query = User::withCount('events');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $users = $query->orderBy($sort, $dir)->get();
+
+        return view('admin.users.index', [
+            'users'  => $users,
+            'search' => $search,
+            'sort'   => $sort,
+            'dir'    => $dir,
+        ]);
     }
 
     public function edit(User $user): View
