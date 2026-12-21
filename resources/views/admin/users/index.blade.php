@@ -90,31 +90,87 @@
     {{-- List existing users --}}
     <div class="overflow-y-auto">
         <x-srdd.title-box :title="__('Currently Configured Users')">
+            {{-- Search bar --}}
+            <form method="GET" action="{{ route('users.index') }}" class="mx-2 mb-3 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="sort" value="{{ $sort }}">
+                <input type="hidden" name="dir" value="{{ $dir }}">
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ $search }}"
+                    placeholder="Search by name or email..."
+                    class="text-slate-900 border border-indigo-800 rounded px-2 py-1 w-72"
+                />
+                <x-primary-button type="submit">
+                    Search
+                </x-primary-button>
+                @if($search !== '')
+                    <a href="{{ route('users.index', ['sort' => $sort, 'dir' => $dir]) }}"
+                       class="text-sm text-indigo-700 underline ml-1">
+                        Clear
+                    </a>
+                @endif
+            </form>
+
+            @php
+                $sortLink = function (string $column) use ($search, $sort, $dir) {
+                    $nextDir = ($sort === $column && $dir === 'asc') ? 'desc' : 'asc';
+                    return route('users.index', array_filter([
+                        'search' => $search !== '' ? $search : null,
+                        'sort'   => $column,
+                        'dir'    => $nextDir,
+                    ]));
+                };
+                $sortIcon = function (string $column) use ($sort, $dir) {
+                    if ($sort !== $column) {
+                        return 'bi-arrow-down-up text-slate-400';
+                    }
+                    return $dir === 'asc' ? 'bi-sort-alpha-down' : 'bi-sort-alpha-up';
+                };
+            @endphp
+
             <div class="mx-2 grid grid-cols-12 gap-0 auto-cols-max-12">
                 <div class="px-2 table-header col-span-1">Id</div>
-                <div class="px-2 table-header col-span-2">Name</div>
-                <div class="px-2 table-header col-span-3">Email</div>
-                <div class="px-2 table-header col-span-2">last Login</div>
-                <div class="px-2 table-header col-span-1">Level</div>
+                <div class="px-2 table-header col-span-2">
+                    <a href="{{ $sortLink('name') }}" class="hover:underline">
+                        Name <i class="bi {{ $sortIcon('name') }} ml-1"></i>
+                    </a>
+                </div>
+                <div class="px-2 table-header col-span-3">
+                    <a href="{{ $sortLink('email') }}" class="hover:underline">
+                        Email <i class="bi {{ $sortIcon('email') }} ml-1"></i>
+                    </a>
+                </div>
+                <div class="px-2 table-header col-span-2">
+                    <a href="{{ $sortLink('last_login') }}" class="hover:underline">
+                        last Login <i class="bi {{ $sortIcon('last_login') }} ml-1"></i>
+                    </a>
+                </div>
+                <div class="px-2 table-header col-span-1">
+                    <a href="{{ $sortLink('level') }}" class="hover:underline">
+                        Level <i class="bi {{ $sortIcon('level') }} ml-1"></i>
+                    </a>
+                </div>
                 <div class="px-2 table-header col-span-1">Locked?</div>
                 <div class="px-2 table-header col-span-1">Presenter?</div>
                 <div class="px-2 table-header col-span-1">Edit</div>
-                @foreach(User::all() as $user)
-                    <div class="px-2 table-row col-span-1">{{$user->id}}</div>
-                    <div class="px-2 table-row col-span-2">{{$user->name}}</div>
-                    <div class="px-2 table-row col-span-3">{{$user->email}}</div>
-                    <div class="px-2 table-row col-span-2">{{$user->last_login}}</div>
+
+                @forelse($users as $user)
+                    <div class="px-2 table-row col-span-1">{{ $user->id }}</div>
+                    <div class="px-2 table-row col-span-2">{{ $user->name }}</div>
+                    <div class="px-2 table-row col-span-3">{{ $user->email }}</div>
+                    <div class="px-2 table-row col-span-2">{{ $user->last_login }}</div>
                     <div class="px-2 table-row col-span-1">
                         {{ array_search($user->level, config('constants.auth_level')) }}
                     </div>
                     <div class="px-2 table-row col-span-1">
-                        <i class=" bi bi-unlock mx-2"></i>
+                        <i class="bi bi-unlock mx-2"></i>
                     </div>
                     <div class="px-2 table-row col-span-1">
                         {{-- TODO: link to report for this presenter --}}
-                        {{ ($user->events->count() > 0)?'Yes':'No' }}
+                        {{ $user->events_count > 0 ? 'Yes' : 'No' }}
                     </div>
-                    @if($user->id == 1 ) {{-- don't allow root user to be edited or locked --}}
+                    @if($user->id == 1) {{-- don't allow root user to be edited or locked --}}
                         <div class="px-2 table-row col-span-1">
                             <i class="text-slate-400 bi bi-pencil-square mx-2"></i>
                         </div>
@@ -125,7 +181,11 @@
                             </a>
                         </div>
                     @endif
-                @endforeach
+                @empty
+                    <div class="px-2 py-4 table-row col-span-12 text-center italic text-slate-600">
+                        No users found matching "{{ $search }}".
+                    </div>
+                @endforelse
             </div>
         </x-srdd.title-box>
     </div>
