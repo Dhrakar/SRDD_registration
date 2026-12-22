@@ -2,14 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use App\Models\Event;
-use App\Models\Track;
+use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Session;
 use App\Models\Schedule;
@@ -17,23 +13,97 @@ use App\Models\Schedule;
 class ReportController extends Controller
 {
     /**
-     * Class variables
+     * Landing page with year selector
      */
-    protected string $srdd_date;
-    protected Collection $sessions;
-
-    public function __construct() {
-
-        // build sql version of the SRDD date constant
-        $this->srdd_date = config('constants.db_srdd_date');
-    }
-
-    /**
-     * Landing page
-     */
-    public function index()
+    public function index(Request $request): View
     {
-        return view('reports.index');
+        $defaultYear = (int) config('constants.srdd_year');
+
+        // Distinct years from schedules table, newest first
+        $availableYears = Schedule::query()
+            ->select('year')
+            ->distinct()
+            ->orderByDesc('year')
+            ->pluck('year')
+            ->map(fn ($y) => (int) $y)
+            ->values();
+
+        // Selected year from query string (?year=2025), falling back to current SRDD year
+        $selectedYear = (int) $request->query('year', $defaultYear);
+
+        if ($availableYears->isEmpty()) {
+            $availableYears = collect([$defaultYear]);
+        }
+
+        // Registration counts per session for the selected year (keyed by session_id)
+        $regCounts = DB::table('schedules')
+            ->select('session_id', DB::raw('COUNT(user_id) as cnt'))
+            ->where('year', $selectedYear)
+            ->groupBy('session_id')
+            ->pluck('cnt', 'session_id');
+
+        // All sessions held in the selected year
+        $sessions = Session::with(['event.instructor', 'venue', 'slot'])
+            ->whereYear('date_held', $selectedYear)
+            ->orderBy('date_held')
+            ->orderBy('id')
+            ->get();
+
+        // Total unique registered users for the selected year
+        $totalRegisteredUsers = Schedule::where('year', $selectedYear)
+            ->distinct('user_id')
+            ->count('user_id');
+
+        // Lunch count for the selected year (session_id = 2)
+        $lunchCount = Schedule::where('year', $selectedYear)
+            ->where('session_id', 2)
+            ->count('user_id');
+
+        // Random user (not root and has @alaska.edu email) for the selected year
+        $registeredUserIds = Schedule::where('year', $selectedYear)
+            ->distinct()
+            ->pluck('user_id');
+
+        $randomUser = User::whereIn('id', $registeredUserIds)
+            ->where('email', 'like', '%@alaska.edu')
+            ->where('id', '!=', 1)
+            ->inRandomOrder()
+            ->first();
+
+        // Events the logged-in user is leading in the selected year
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $myEvents = $user
+            ->events()
+            ->where('year', $selectedYear)
+            ->with(['sessions'])
+            ->get();
+
+        // Attendees for each of the user's sessions in the selected year
+        $mySessionAttendees = [];
+        foreach ($myEvents as $event) {
+            foreach ($event->sessions as $sess) {
+                $userIds = Schedule::where('year', $selectedYear)
+                    ->where('session_id', $sess->id)
+                    ->pluck('user_id');
+
+                $mySessionAttendees[$sess->id] = User::whereIn('id', $userIds)
+                    ->orderBy('name')
+                    ->get();
+            }
+        }
+
+        return view('reports.index', [
+            'availableYears'       => $availableYears,
+            'selectedYear'         => $selectedYear,
+            'sessions'             => $sessions,
+            'regCounts'            => $regCounts,
+            'totalRegisteredUsers' => $totalRegisteredUsers,
+            'lunchCount'           => $lunchCount,
+            'r_user'               => $randomUser,
+            'my_events'            => $myEvents,
+            'mySessionAttendees'   => $mySessionAttendees,
+        ]);
     }
 
     /**
@@ -41,14 +111,27 @@ class ReportController extends Controller
      */
     public function show(Request $request, Session $session)
     {
-        if( $this->_validate_access($session) ) {
-            return view('reports.show', [
-                'session' => $session,
-            ]); 
-        } else {
+        if (! $this->_validate_access($session)) {
             session()->flash('status', 'ERR');
             return redirect(route('reports'));
         }
+
+        $selectedYear = $request->query('year');
+
+        $scheduleQuery = Schedule::where('session_id', $session->id);
+        if ($selectedYear !== null && $selectedYear !== '') {
+            $scheduleQuery->where('year', (int) $selectedYear);
+        }
+
+        $attendees = User::whereIn('id', $scheduleQuery->pluck('user_id'))
+            ->orderBy('name')
+            ->get();
+
+        return view('reports.show', [
+            'session'      => $session,
+            'selectedYear' => $selectedYear ? (int) $selectedYear : null,
+            'attendees'    => $attendees,
+        ]);
     }
 
     /**
@@ -56,25 +139,36 @@ class ReportController extends Controller
      */
     public function print(Request $request, Session $session)
     {
-        if( $this->_validate_access($session) ) {
-            return view('reports.print', [
-                'session' => $session,
-            ]); 
-        } else {
+        if (! $this->_validate_access($session)) {
             session()->flash('status', 'ERR');
             return redirect(route('reports'));
         }
+
+        $selectedYear = $request->query('year');
+
+        $scheduleQuery = Schedule::where('session_id', $session->id);
+        if ($selectedYear !== null && $selectedYear !== '') {
+            $scheduleQuery->where('year', (int) $selectedYear);
+        }
+
+        $attendees = User::whereIn('id', $scheduleQuery->pluck('user_id'))
+            ->orderBy('name')
+            ->get();
+
+        return view('reports.print', [
+            'session'      => $session,
+            'selectedYear' => $selectedYear ? (int) $selectedYear : null,
+            'attendees'    => $attendees,
+        ]);
     }
 
     /**
      * Internal function for checking if a person can load/print the session
      */
-    protected function _validate_access(Session $session) 
+    protected function _validate_access(Session $session): bool
     {
         $_usr = Auth::user();
 
-        // check to see if the current user is the lead or is admin
         return ($_usr->level >= config('constants.auth_level')['admin'] || $session->event->user_id == $_usr->id);
-          
     }
 }

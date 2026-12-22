@@ -22,7 +22,7 @@
         <x-global.toolbar :icon="__('bi-file-earmark-ruled')">
             <li class="mx-6">
                 <a  class="text-md {{ (strpos(url()->current(), 'print') !== false)?$m_text_sel:$m_text_def }}" 
-                    href="{{route('reports.print', $session)}}">
+                    href="{{ route('reports.print', array_filter(['session' => $session, 'year' => $selectedYear])) }}">
                     <i class="bi bi-printer"></i>
                     {{__('Print Session Details')}}
                 </a>
@@ -90,48 +90,32 @@
             <div class="mt-6 ml-4 py-3">
             {{-- Now list all of the attendees --}}
               <div class="ml-2 w-1/2 text-lg text-std">
-                Registered Attendees 
-              </div>
-                @php 
-                    // Calculated number for each attendee 
-                    $_regNo = 1;
-                    // build an collection of the userIDs for this session (if any)
-                    $_usrColl = Schedule::where('session_id', $session->id)->get()->pluck('user_id');
-                @endphp
-                <div class="ml-2 font-sans text-base text-gray-900">
-                    <table class="w-1/2 border-collapse" >
-                        <thead>
-                            <tr class="table-header">
-                                <th>#</th>
-                                <th>Name</th>
-                                <th>Email Address</th>
+                Registered Attendees {{ $selectedYear ? "($selectedYear)" : '' }}
+            </div>
+            <div class="ml-2 font-sans text-base text-gray-900">
+                <table class="w-1/2 border-collapse">
+                    <thead>
+                        <tr class="table-header">
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($attendees as $_usrObj)
+                            <tr class="table-row">
+                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ $_usrObj->name }}</td>
+                                <td>{{ $_usrObj->email }}</td>
                             </tr>
-                        </thead>
-                        <tbody>
-                          {{-- Check to see if there are actually any registrations --}}
-                          @if($_usrColl->count() < 1)
-                          <tr class="table-row">
-                            <td colspan="3">There are no registered attendees for this session</td>
-                          </tr>
-                          @else
-                          @foreach($_usrColl as $_usr)  
-                            @php
-                                // get User object for this id (use first() so that there is only 1 item in collection)
-                                $_usrObj = User::where('id',$_usr)->first(); 
-                            @endphp
-                            {{-- If this object is not null, then continue --}}
-                            @if($_usrObj !== null)
-                                <tr class="table-row">
-                                    <td>{{ $_regNo++ }}</td>
-                                    <td>{{ $_usrObj->name  }}</td>
-                                    <td>{{ $_usrObj->email }}</td>
-                                </tr>
-                            @endif
-                          @endforeach
-                          @endif
-                        </tbody>
-                    </table>
-                </div>    
+                        @empty
+                            <tr class="table-row">
+                                <td colspan="3">There are no registered attendees for this session</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
             </div>
             <a class="ml-8 mt-2 px-4 py-2 
                     bg-green-500 border border-green-300 rounded-md 
