@@ -13,6 +13,17 @@
     // page variables for text color, etc
     $m_text_def  = "text-md text-slate-100 hover:text-teal-200";  // default menu text attributes 
     $m_text_sel  = "text-md font-semibold text-[#FFC000] ";  // test color when on that route
+
+    // validate the instructor email
+    $instructorEmail = ($session->event->user_id ?? 0) > 0
+        ? ($session->event->instructor->email ?? null)
+        : null;
+    $canEmailInstructor = ! empty($instructorEmail) && filter_var($instructorEmail, FILTER_VALIDATE_EMAIL) !== false;
+    $emailRoute = route('reports.email', array_filter([
+        'session' => $session,
+        'year'    => $selectedYear,
+    ]));
+
 ?>
 
 
@@ -27,7 +38,30 @@
                     {{__('Print Session Details')}}
                 </a>
             </li>
+            <li class="mx-6">
+                @if($canEmailInstructor)
+                    <a class="text-md {{ $m_text_def }}" href="{{ $emailRoute }}" title="{{ "Send to: " . $emailRoute }}">
+                        <i class="bi bi-envelope"></i>
+                        {{ __('Email Session Details') }}
+                    </a>
+                @else
+                    <span class="text-md text-slate-400 cursor-not-allowed" title="No valid instructor email address">
+                        <i class="bi bi-envelope-slash"></i>
+                        {{ __('Email Session Details') }}
+                    </span>
+                @endif
+            </li>
         </x-global.toolbar>
+        @if(session('email_status'))
+            <x-srdd.notice :title="__('Email Sent')">
+                {{ session('email_status') }}
+            </x-srdd.notice>
+        @endif
+        @if(session('email_error'))
+            <x-srdd.error :title="__('Email Not Sent')">
+                {{ session('email_error') }}
+            </x-srdd.error>
+        @endif
         <x-srdd.title-box :title="__('Details for Session # ' . $session->id)">
             <div class="mx-1 grid grid-cols-6 auto-col-max-6 gap-0">
                 {{-- Date when this session was held (could be hstorical) --}}
@@ -75,14 +109,29 @@
                     @endif
                 </div>
                 <div class="col-span-1 text-std">
-                    @if($session->event->user_id > 0)
-                        <button id="emailCopyButton" 
-                             class=" ml-4 mt-1 px-2 bg-cyan-800 dark:bg-cyan-300 border border-cyan-900 hover:bg-slate-500 ">
-                            Copy Email <i class="bi bi-clipboard"></i>
-                        </button> 
-                    @else
-                    &nbsp;
-                    @endif
+                    <div class="col-span-1 text-std flex items-center gap-2">
+                        @if($session->event->user_id > 0)
+                            <button id="emailCopyButton"
+                                    type="button"
+                                    class="ml-4 mt-1 px-2 bg-cyan-800 dark:bg-cyan-300 border border-cyan-900 hover:bg-slate-500">
+                                Copy Email <i class="bi bi-clipboard"></i>
+                            </button>
+                        @endif
+                        
+                        @if($canEmailInstructor)
+                            <a href="{{ $emailRoute }}"
+                               class="mt-1 px-2 bg-emerald-600 text-white border border-emerald-800 rounded hover:bg-emerald-500">
+                                Email Session <i class="bi bi-envelope"></i>
+                            </a>
+                        @else
+                            <button type="button"
+                                    disabled
+                                    title="No assigned instructor or valid email address"
+                                    class="mt-1 px-2 bg-slate-400 text-slate-200 border border-slate-500 rounded cursor-not-allowed opacity-60">
+                                Email Session <i class="bi bi-envelope-slash"></i>
+                            </button>
+                        @endif
+                    </div>
                 </div>
                 <x-srdd.row-comment class="col-span-1">
                 </x-srdd.row-comment>             

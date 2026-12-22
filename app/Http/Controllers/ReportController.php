@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use App\Models\User;
 use App\Models\Session;
 use App\Models\Schedule;
+use App\Mail\SessionRoster;
 
 class ReportController extends Controller
 {
@@ -196,6 +198,46 @@ class ReportController extends Controller
             'regCounts'            => $regCounts,
             'totalRegisteredUsers' => $totalRegisteredUsers,
         ]);
+    }
+    
+    /**
+     * Emails the session details and attendee roster to the session instructor
+     */
+    public function email(Request $request, Session $session)
+    {
+        if (! $this->_validate_access($session)) {
+            session()->flash('status', 'ERR');
+            return redirect(route('reports'));
+        }
+
+        $selectedYear = $request->query('year');
+        $yearInt = ($selectedYear !== null && $selectedYear !== '') ? (int) $selectedYear : null;
+        $redirectUrl = route('reports.session', array_filter([
+            'session' => $session,
+            'year'    => $yearInt,
+        ]));
+
+        // Guard against missing instructor or invalid email address
+        $instructorEmail = $session->event->instructor->email ?? null;
+        if (($session->event->user_id ?? 0) <= 0 || ! $instructorEmail || ! filter_var($instructorEmail, FILTER_VALIDATE_EMAIL)) {
+            return redirect($redirectUrl)
+                ->with('email_error', 'Cannot send email: this session has no assigned instructor with a valid email address.');
+        }
+
+        $scheduleQuery = Schedule::where('session_id', $session->id);
+        if ($yearInt !== null) {
+            $scheduleQuery->where('year', $yearInt);
+        }
+
+        $attendees = User::whereIn('id', $scheduleQuery->pluck('user_id'))
+            ->orderBy('name')
+            ->get();
+
+        Mail::to($instructorEmail)
+            ->send(new SessionRoster($session, $attendees, $yearInt));
+
+        return redirect($redirectUrl)
+            ->with('email_status', "Session details emailed to {$instructorEmail}.");
     }
     
     /**
