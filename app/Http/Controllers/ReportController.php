@@ -163,6 +163,42 @@ class ReportController extends Controller
     }
 
     /**
+     * Prints out the overall registration summary for a given year (admin only)
+     */
+    public function printAll(Request $request)
+    {
+        if (Auth::user()->level < config('constants.auth_level')['admin']) {
+            session()->flash('status', 'ERR');
+            return redirect(route('reports'));
+        }
+
+        $selectedYear = (int) $request->query('year', config('constants.srdd_year'));
+
+        $regCounts = DB::table('schedules')
+            ->select('session_id', DB::raw('COUNT(user_id) as cnt'))
+            ->where('year', $selectedYear)
+            ->groupBy('session_id')
+            ->pluck('cnt', 'session_id');
+
+        $sessions = Session::with(['event.instructor'])
+            ->whereYear('date_held', $selectedYear)
+            ->orderBy('date_held')
+            ->orderBy('id')
+            ->get();
+
+        $totalRegisteredUsers = Schedule::where('year', $selectedYear)
+            ->distinct('user_id')
+            ->count('user_id');
+
+        return view('reports.print_all', [
+            'selectedYear'         => $selectedYear,
+            'sessions'             => $sessions,
+            'regCounts'            => $regCounts,
+            'totalRegisteredUsers' => $totalRegisteredUsers,
+        ]);
+    }
+    
+    /**
      * Internal function for checking if a person can load/print the session
      */
     protected function _validate_access(Session $session): bool

@@ -70,6 +70,15 @@
                 </button>
             </noscript>
         </form>
+        @if(Auth::user()->level >= config('constants.auth_level')['admin'])
+            <a href="{{ route('reports.print.all', ['year' => $selectedYear]) }}"
+               target="_blank"
+               class="ml-10 my-5 px-3 py-1 bg-emerald-500 border border-emerald-700 rounded-md
+                      font-semibold text-xs text-std uppercase tracking-widest
+                      shadow-sm hover:bg-emerald-400 transition ease-in-out duration-150">
+                <i class="bi bi-printer"></i> Print {{ $selectedYear }} Summary
+            </a>
+        @endif
     </div>
 
     {{-- Check for permission status to get to the requested session --}}

@@ -123,6 +123,7 @@ Route::middleware(['auth', 'auth.level:attendee'])->group(function () {
     /* Reports */
     Route::get('/reports', [ReportController::class, 'index'])->name('reports');
     Route::get('/reports/{session}/show', [ReportController::class, 'show'])->name('reports.session');
+    Route::get('/reports/print', [ReportController::class, 'printAll'])->name('reports.print.all');
     Route::get('/reports/{session}/print', [ReportController::class, 'print'])->name('reports.print');
 
     
