@@ -27,6 +27,20 @@ class UserSeeder extends Seeder
             'level'             => 9, // root level
             'login_count'       => 1, 
         ]);
+        // create my admin account
+        DB::Table('users')->insert([
+            'name'              => 'Derek Bastille',
+            'email'             => 'dlbastille@alaska.edu',
+            'email_verified_at' => now(),
+            'password'          => env('TESTER_HASH'), // this acct will be used with SSO, so passwd is irrelevant
+            'remember_token'    => Str::random(10),
+            'created_at'        => now(),
+            'updated_at'        => now(),
+            'last_login'        => now(),
+            'level'             => 5, // Admin level
+            'login_count'       => 1, 
+        ]);
+
         // create the test account
         DB::Table('users')->insert([
             'name'              => env('TESTER_NAME'),

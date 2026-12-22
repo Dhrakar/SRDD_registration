@@ -16,7 +16,7 @@ class UserController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->input('search', ''));
-        $allowedSorts = ['name', 'email', 'last_login', 'level'];
+        $allowedSorts = ['id', 'name', 'email', 'last_login', 'level'];
         $sort = in_array($request->input('sort'), $allowedSorts, true)
             ? $request->input('sort')
             : 'name';

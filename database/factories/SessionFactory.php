@@ -17,12 +17,15 @@ class SessionFactory extends Factory
     public function definition(): array
     {
         return [
-            'event_id'   => function () {
-                return \App\Models\Event::factory()->create()->id;
-            },
+            'event_id'   => \App\Models\Event::factory(),
             'venue_id'   => fake()->numberBetween(1, 7),
             'slot_id'    => fake()->numberBetween(1, 7),
-            'date_held'  => fake()->date(),
+            'date_held'  => fake()->randomElement([
+                             '2024-04-10',
+                             '2025-04-03',
+                             '2026-04-10',
+                             '2027-04-01',
+                         ]),
             'is_closed'  => fake()->boolean(),
             'url'        => fake()->url(),
             'created_at' => now(),
