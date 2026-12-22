@@ -22,7 +22,12 @@ class SessionFactory extends Factory
             },
             'venue_id'   => fake()->numberBetween(1, 7),
             'slot_id'    => fake()->numberBetween(1, 7),
-            'date_held'  => fake()->date(),
+            'date_held'  => fake()->randomElement([
+                             '2024-04-10',
+                             '2025-04-03',
+                             '2026-04-10',
+                             '2027-04-01',
+                         ]),
             'is_closed'  => fake()->boolean(),
             'url'        => fake()->url(),
             'created_at' => now(),
