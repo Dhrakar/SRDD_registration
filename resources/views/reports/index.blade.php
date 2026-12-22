@@ -48,38 +48,38 @@
     </x-srdd.callout>
 
     {{-- SRDD Year Selector --}}
-    <div class="my-4 flex items-center gap-3">
-        <form method="GET" action="{{ route('reports') }}" class="flex items-center gap-2">
-            <label for="srdd-year-select" class="text-sm font-semibold text-std">
-                SRDD Year:
-            </label>
-            <select id="srdd-year-select"
-                    name="year"
-                    onchange="this.form.submit()"
-                    class="rounded-md border border-indigo-400 bg-white dark:bg-slate-800 px-3 py-1 text-sm text-gray-900 dark:text-slate-100 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                @foreach($availableYears as $yearOption)
-                    <option value="{{ $yearOption }}" @selected($yearOption === $selectedYear)>
-                        {{ $yearOption }}
-                    </option>
-                @endforeach
-            </select>
-            <noscript>
-                <button type="submit"
-                        class="px-3 py-1 bg-indigo-500 text-white text-xs font-semibold uppercase rounded-md">
-                    Load
-                </button>
-            </noscript>
-        </form>
-        @if(Auth::user()->level >= config('constants.auth_level')['admin'])
-            <a href="{{ route('reports.print.all', ['year' => $selectedYear]) }}"
-               target="_blank"
-               class="ml-10 my-5 px-3 py-1 bg-emerald-500 border border-emerald-700 rounded-md
-                      font-semibold text-xs text-std uppercase tracking-widest
-                      shadow-sm hover:bg-emerald-400 transition ease-in-out duration-150">
-                <i class="bi bi-printer"></i> Print {{ $selectedYear }} Summary
-            </a>
-        @endif
-    </div>
+    @if(Auth::user()->level >= config('constants.auth_level')['admin'])
+        <div class="my-4 flex items-center gap-3">
+            <form method="GET" action="{{ route('reports') }}" class="flex items-center gap-2">
+                <label for="srdd-year-select" class="text-sm font-semibold text-std">
+                    SRDD Year:
+                </label>
+                <select id="srdd-year-select"
+                        name="year"
+                        onchange="this.form.submit()"
+                        class="rounded-md border border-indigo-400 bg-white dark:bg-slate-800 px-3 py-1 text-sm text-gray-900 dark:text-slate-100 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    @foreach($availableYears as $yearOption)
+                        <option value="{{ $yearOption }}" @selected($yearOption === $selectedYear)>
+                            {{ $yearOption }}
+                        </option>
+                    @endforeach
+                </select>
+                <noscript>
+                    <button type="submit"
+                            class="px-3 py-1 bg-indigo-500 text-white text-xs font-semibold uppercase rounded-md">
+                        Load
+                    </button>
+                </noscript>
+            </form>
+                <a href="{{ route('reports.print.all', ['year' => $selectedYear]) }}"
+                   target="_blank"
+                   class="ml-10 my-5 px-3 py-1 bg-emerald-500 border border-emerald-700 rounded-md
+                          font-semibold text-xs text-std uppercase tracking-widest
+                          shadow-sm hover:bg-emerald-400 transition ease-in-out duration-150">
+                    <i class="bi bi-printer"></i> Print {{ $selectedYear }} Summary
+                </a>
+        </div>
+    @endif
 
     {{-- Check for permission status to get to the requested session --}}
     @if(session('status') !== null)
@@ -230,6 +230,11 @@
                     @endif
                 </x-srdd.notice>
             @endforeach
+        </x-srdd.dialog>
+    @else
+        {{-- Sine they are not an instructor, point that out --}}
+        <x-srdd.dialog :title="__('No Sessions for ' . $selectedYear)">
+            You are not presenting any sessions for this year's srdd
         </x-srdd.dialog>
     @endif
 </div>
