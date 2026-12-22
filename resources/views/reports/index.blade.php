@@ -11,18 +11,23 @@
     use App\Models\User;
     use App\Models\Event;
     
+    // init the Year selector if not already set
+    $selectedYear = $selectedYear ?? (int) config('constants.srdd_year');
 
     $reg = DB::table('schedules')
         ->select(DB::raw('session_id as id, count(user_id) as cnt '))
-        ->where('schedules.year', config('constants.srdd_year'))
+        ->where('schedules.year', $selectedYear)
         ->groupBy('session_id')
         ->get()
     ;
     $regArray = $reg->values()->toArray();
-    $my_events = Auth::user()->events()->where('year', config('constants.srdd_year')); 
+    $my_events = Event::with(['sessions.venue', 'sessions.slot'])
+    ->where('user_id', Auth::id())
+    ->where('year', $selectedYear)
+    ->get(); 
 
     // random user (not root and has alaska.edu email)
-    $registeredUserIds = Schedule::where('year', config('constants.srdd_year'))
+    $registeredUserIds = Schedule::where('year', $selectedYear)
         ->distinct()
         ->pluck('user_id');
 
@@ -186,12 +191,17 @@
                         Your event has not been added to any sessions.
                     @else
                         @foreach($event->sessions as $my_sess)
-                            Session # {{ $my_sess->id }} <br/>
+                            Session # <b>{{ $my_sess->id }}</b> 
+                            <span class="text-sm italic ml-2">
+                                From: {{ ( $session->slot->id == 1)?$session->start_time:$session->slot->start_time }} 
+                                until {{ ( $session->slot->id == 1)?$session->end_time:$session->slot->end_time }}
+                            </span>
+                            <br/>
                             @php
                                 $attendees = $mySessionAttendees[$my_sess->id] ?? collect();
                             @endphp
                             @if($attendees->count() == 0)
-                                Your session has no one registered yet for {{ $selectedYear }}.
+                                This session has no one registered yet for it.
                             @else
                                 <div class="ml-2 font-sans text-base text-gray-900">
                                     <table class="w-full table-fixed border-collapse">
@@ -213,7 +223,7 @@
                                         </tbody>
                                     </table>
                                 </div>
-                                <div class="flex gap-2 h-8 pl-4 mt-4">
+                                <div class="flex gap-2 h-8 pl-4 mt-4 mb-10">
                                     <a class="ml-8 px-4 py-2
                                             bg-green-500 border border-green-300 rounded-md
                                             font-semibold text-xs text-std uppercase tracking-widest
@@ -224,9 +234,9 @@
                                         {{ __('Get Session Details') }}
                                     </a>
                                 </div>
+                                <x-srdd.divider/>
                             @endif
                         @endforeach
-                        <x-srdd.divider/>
                     @endif
                 </x-srdd.notice>
             @endforeach
