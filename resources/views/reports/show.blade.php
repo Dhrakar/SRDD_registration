@@ -113,22 +113,8 @@
                         @if($session->event->user_id > 0)
                             <button id="emailCopyButton"
                                     type="button"
-                                    class="ml-4 mt-1 px-2 bg-cyan-800 dark:bg-cyan-300 border border-cyan-900 hover:bg-slate-500">
+                                    class="ml-4 mt-1 px-2 rounded-md bg-cyan-800 dark:bg-cyan-500 dark:text-white border border-cyan-900 hover:bg-slate-500 active:bg-blue-500">
                                 Copy Email <i class="bi bi-clipboard"></i>
-                            </button>
-                        @endif
-                        
-                        @if($canEmailInstructor)
-                            <a href="{{ $emailRoute }}"
-                               class="mt-1 px-2 bg-emerald-600 text-white border border-emerald-800 rounded hover:bg-emerald-500">
-                                Email Session <i class="bi bi-envelope"></i>
-                            </a>
-                        @else
-                            <button type="button"
-                                    disabled
-                                    title="No assigned instructor or valid email address"
-                                    class="mt-1 px-2 bg-slate-400 text-slate-200 border border-slate-500 rounded cursor-not-allowed opacity-60">
-                                Email Session <i class="bi bi-envelope-slash"></i>
                             </button>
                         @endif
                     </div>

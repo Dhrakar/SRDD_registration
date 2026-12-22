@@ -142,7 +142,7 @@
                             {{ $session->id }}
                         </a>
                     </div>
-                    <div class="table-row col-span-2">
+                    <div class="table-row col-span-2" data-tippy-content="{{ 'Event #' . ($session->event->id ?? '') }}">
                         {{ $session->event->title ?? '---' }}
                     </div>
                     <div class="table-row col-span-3" data-tippy-content="{{ $session->event->description ?? '---' }}">
