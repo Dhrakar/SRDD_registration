@@ -75,26 +75,3 @@
         </div>
     </form>
 </x-srdd.notice>
-
-<x-srdd.divider />
-
-<x-srdd.notice :title="__('Register for a Non-UA Account')">
-    <span>
-        This link will allow you to register for a non-UA account that can be used to build a calendar or (if you are leading a session)
-        get reports on session attendees.
-    </span>
- 
-    <div class="mx-2 grid grid-cols-6 auto-col-max-6 gap-1">
-        <div class="col-span-3 mt-2">
-            <a class="px-4 py-2 
-                    bg-green-500 border border-green-300 rounded-md 
-                      font-semibold text-xs text-std uppercase tracking-widest 
-                      shadow-sm hover:bg-sky-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 
-                      disabled:opacity-25 transition ease-in-out duration-150"
-                href="{{ route('register') }}">           
-                {{__('ui.link.register') }}
-            </a>
-        </div>
-    </div>
-
-</x-srdd.notice>
